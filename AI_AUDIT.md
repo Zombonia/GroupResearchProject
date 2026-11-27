@@ -68,7 +68,7 @@ Role is one of: Reviewer, Archaeologist, Student Researcher, Reproducibility Che
 | 23 | 2026-10-05 | Student Researcher | AI Idea 3: use Argon2d to hash passwords on a shared cloud server because it is faster and more tradeoff-resistant | OC | No | Labeled technically flawed: Argon2d's data-dependent memory access leaks timing to anyone sharing the hardware; the paper recommends Argon2i where attackers can reach the machine. Demo section 4 shows the leak | Matthew Tidwell |
 | 24 | 2026-10-07 | Quanta Correspondent | Midway Quanta-style overview (3 slides, submitted Oct 7, graded 4/5): the problem (offline cracking of stolen hashes on faster hardware), why it matters (limits damage from large leaks), and the contribution (memory-hard variants Argon2d and Argon2i that raise memory and compute cost per guess) | n/a | Yes (content) | No record shows AI was used to write the slides, so there is no AI output to log for them; the AI-written comparison article from the class vote is not in our records (Matthew was absent Nov 3). Checked the slides' claims against the paper: accurate, and Argon2id (added later in RFC 9106) is correctly not claimed | Matthew Tidwell |
 
-## End-of-semester summary (fill in before the final demo)
+## End-of-semester summary (fill in before the final demo) - Matthew Tidwell
 
 - Total AI outputs logged: **23**    Verified correct: **12**    Failed verification: **11**
   (failed = rows 4-11, 19, 20, 23: 3 CW, 3 MR, 5 OC; no fabricated citations or nonexistent APIs found)
@@ -92,7 +92,6 @@ The entries below distinguish **student-run** (reported by Caleb in the conversa
 
 Evidence names refer to original archives, result-directory names, or filenames; repository paths may differ after organization. Preserve the original results and note which evidence is absent from the submitted repository.
 
-### A. Early research and cryptographic stacking experiments
 
 | # | Date | Role | What the AI claimed or produced | Category | Verified? | How we checked it | Team member |
 |---|---|---|---|---|---|---|---|
