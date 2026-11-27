@@ -83,8 +83,7 @@ Role is one of: Reviewer, Archaeologist, Student Researcher, Reproducibility Che
 **Course:** CS4379H Cryptography, Fall 2026  
 **Project:** Argon2: New Generation of Memory-Hard Functions for Password Hashing and Other Applications  
 **Contributor responsible for this section:** Caleb Tyler  
-**AI assistant:** ChatGPT (experiment design, coding, analysis, documentation and troubleshooting). The original group proposal also identifies Claude as the source of its initial AI-suggested follow-up topic; retain the existing team proposal/idea appendix and reviewer disagreement table.
-
+**AI assistant:** ChatGPT (experiment design, coding, analysis, documentation and troubleshooting).
 ### Scope and verification convention
 
 This section consolidates Caleb Tyler's follow-up experiment and optimizer work through v4.4 (November 26, 2026). AI generated substantial portions of the experimental scripts, optimizer implementation, test scaffolding, analysis and documentation. Caleb ran the research benchmarks on his own hardware, supplied outputs, tested the Windows application and reported failures; his proposal to reuse stored GPU measurements rather than require every user to run GPU benchmarks motivated the final optimizer design. The original Argon2 implementation and other group members' contributions are outside this section and must retain their own attribution and verification entries.
