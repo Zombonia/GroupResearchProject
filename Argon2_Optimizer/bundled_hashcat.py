@@ -15,6 +15,7 @@ BUNDLE = ROOT / 'vendor' / 'hashcat-engine.zip'
 VERSION = '8.0.0'
 
 
+# Hash a file to identify the bundled engine bytes.
 def sha256(path):
     h = hashlib.sha256()
     with Path(path).open('rb') as f:
@@ -27,6 +28,7 @@ def cache_root():
     return Path(os.environ.get('LOCALAPPDATA', str(Path.home()/'.cache'))) / 'Argon2Optimizer' / 'gpu_engines'
 
 
+# Validate archive members before extracting them into the application cache.
 def safe_extract(z, target):
     """Reject path traversal, links, and Windows path aliases before extraction."""
     seen = set()
@@ -44,6 +46,7 @@ def safe_extract(z, target):
     z.extractall(target)
 
 
+# Resolve or extract the versioned bundled engine and verify its identity before reuse.
 def installed_engine(bundle=None, base=None, expected_exe_sha=None):
     """Return the stable path for the embedded engine, or None if not bundled.
     A mismatched expected binary (e.g. an older paused job) is not substituted.

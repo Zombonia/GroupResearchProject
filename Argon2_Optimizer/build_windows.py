@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 URL = f'https://hashcat.net/files/hashcat-{VERSION}.7z'
 
 
+# Check the extracted engine layout and required upstream license files.
 def check_layout(root):
     root = Path(root)
     if not ((root/'hashcat.exe').is_file() and (root/'docs'/'license.txt').is_file()
@@ -27,6 +28,7 @@ def check_layout(root):
     return root
 
 
+# Package the engine and record provenance for the distributable application.
 def pack_engine(root, destination, upstream_sha, acquisition):
     root = check_layout(root)
     destination = Path(destination)
@@ -52,6 +54,7 @@ def pack_engine(root, destination, upstream_sha, acquisition):
     return metadata
 
 
+# Identify available archive extraction commands for the upstream distribution.
 def archive_extractors(archive, destination):
     """Use external BCJ2-capable extractors; no py7zr dependency."""
     archive, destination = Path(archive).resolve(), Path(destination).resolve()
@@ -71,6 +74,7 @@ def archive_extractors(archive, destination):
         yield [str(system_tar), '-xf', str(archive), '-C', str(destination)]
 
 
+# Try supported extractors and avoid reusing partially extracted files after failure.
 def extract_release(archive, destination):
     destination = Path(destination)
     failures = []
@@ -93,6 +97,7 @@ def extract_release(archive, destination):
     raise RuntimeError('Could not extract the Hashcat release. Install current 64-bit 7-Zip from https://www.7-zip.org/ and rerun the build.\n'+detail)
 
 
+# Prepare the pinned engine archive and verify expected files before packaging.
 def prepare_engine(archive, expected_sha=None):
     with tempfile.TemporaryDirectory(prefix='argon2-build-', ignore_cleanup_errors=True) as td:
         td = Path(td)
@@ -110,9 +115,11 @@ def prepare_engine(archive, expected_sha=None):
         if expected_sha and archive_sha.lower() != expected_sha.lower():
             raise ValueError('Supplied SHA-256 does not match Hashcat archive.')
         if not expected_sha:
-            print('No independent expected SHA-256 supplied; publisher signature has not been verified by this script.', flush=True)
+            print('No independent expected SHA-256 supplied; publisher signature has not been verified by this script.',
+                flush=True)
         root = extract_release(archive, td/'extracted')
-        result = subprocess.run([str(root/'hashcat.exe'), '--version'], cwd=root, check=True, capture_output=True, text=True, timeout=45)
+        result = subprocess.run([str(root/'hashcat.exe'), '--version'], cwd=root,
+            check=True, capture_output=True, text=True, timeout=45)
         if result.stdout.strip() not in (VERSION, 'v'+VERSION):
             raise ValueError(f'Expected Hashcat {VERSION}, got {result.stdout.strip()!r}.')
         metadata = pack_engine(root, ROOT/'vendor'/'hashcat-engine.zip', archive_sha, acquisition)
@@ -120,6 +127,7 @@ def prepare_engine(archive, expected_sha=None):
         return metadata
 
 
+# Install build prerequisites, run checks and invoke the Windows packaging pipeline.
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--hashcat-archive', type=Path, help='Optional local official Hashcat 8.0.0 .7z release archive')
@@ -130,21 +138,26 @@ def main():
     os.chdir(ROOT)
     local = ROOT/f'hashcat-{VERSION}.7z'
     metadata = prepare_engine(a.hashcat_archive or (local if local.is_file() else None), a.sha256)
-    def run(*args): subprocess.run([sys.executable, *args], check=True)
-    run('optimizer.py','self-test')
-    run('-m','unittest','-q','test_optimizer','test_modes','test_desktop_v3','test_bundle_v4')
-    run('-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed','--name','Argon2Optimizer',
-        '--add-data','profiles;profiles','--add-data','vendor/hashcat-engine.zip;vendor',
-        '--copy-metadata','argon2-cffi','--collect-all','_argon2_cffi_bindings',
-        '--hidden-import','optimizer','--hidden-import','profile_data','--hidden-import','gpu_profile_builder',
-        '--hidden-import','bundled_hashcat','desktop.py')
+    def run(*args):
+        subprocess.run([sys.executable, *args], check=True)
+    run('optimizer.py', 'self-test')
+    run('-m', 'unittest', '-q', 'test_optimizer', 'test_modes', 'test_desktop_v3', 'test_bundle_v4')
+    run('-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--windowed', '--name', 'Argon2Optimizer',
+        '--add-data', 'profiles;profiles', '--add-data', 'vendor/hashcat-engine.zip;vendor',
+        '--copy-metadata', 'argon2-cffi', '--collect-all', '_argon2_cffi_bindings',
+        '--hidden-import', 'optimizer', '--hidden-import', 'profile_data', '--hidden-import',
+            'gpu_profile_builder',
+        '--hidden-import', 'bundled_hashcat', 'desktop.py')
     exe = ROOT/'dist'/'Argon2Optimizer.exe'
-    log = ROOT/'dist'/'package_selftest.txt'; log.unlink(missing_ok=True)
-    subprocess.run([str(exe),'--package-self-test',str(log)], check=True, timeout=300)
+    log = ROOT/'dist'/'package_selftest.txt'
+    log.unlink(missing_ok=True)
+    subprocess.run([str(exe), '--package-self-test', str(log)], check=True, timeout=300)
     if not log.is_file() or 'PACKAGED SELF-TEST PASSED' not in log.read_text(encoding='utf8'):
         raise RuntimeError('Packaged self-test did not finish successfully; inspect dist/package_selftest.txt.')
-    (ROOT/'dist'/'release_provenance.json').write_text(json.dumps({**metadata,'optimizer_exe_sha256':sha256(exe)},indent=2)+'\n',encoding='utf8')
-    print(f'Windows release ready: {exe}\nCPU known-answer test and bundled engine version check passed. No GPU benchmark was run by the build.', flush=True)
+    (ROOT/'dist'/'release_provenance.json').write_text(json.dumps({**metadata, 'optimizer_exe_sha256':sha256(exe)}, indent=2)+'\n',
+        encoding='utf8')
+    print(f'Windows release ready: {exe}\nCPU known-answer test and bundled engine version check passed. No GPU benchmark was run by the build.',
+        flush=True)
 
 
 if __name__ == '__main__':
